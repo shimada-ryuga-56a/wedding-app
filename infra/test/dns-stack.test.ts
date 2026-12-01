@@ -23,6 +23,22 @@ describe("Dev の DnsStack", () => {
       Name: "dev.example.com.",
     });
   });
+
+  it("親ゾーンに NS レコードを置き、dev のゾーンに委任する（U-04）", () => {
+    const [devZoneLogicalId] = Object.keys(
+      template.findResources("AWS::Route53::HostedZone"),
+    );
+    const devZoneNameServers = {
+      "Fn::GetAtt": [devZoneLogicalId, "NameServers"],
+    };
+
+    template.hasResourceProperties("AWS::Route53::RecordSet", {
+      HostedZoneId: domain.hostedZoneId,
+      Name: "dev.example.com.",
+      Type: "NS",
+      ResourceRecords: devZoneNameServers,
+    });
+  });
 });
 
 describe("Prod の DnsStack", () => {
@@ -30,5 +46,13 @@ describe("Prod の DnsStack", () => {
 
   it("ホストゾーンを作らない（U-03）", () => {
     template.resourceCountIs("AWS::Route53::HostedZone", 0);
+  });
+
+  it("NS レコードを作らない（U-05）", () => {
+    template.resourcePropertiesCountIs(
+      "AWS::Route53::RecordSet",
+      { Type: "NS" },
+      0,
+    );
   });
 });
