@@ -2,6 +2,7 @@ import { Stack, type StackProps } from "aws-cdk-lib";
 import {
   HostedZone,
   type IHostedZone,
+  NsRecord,
   PublicHostedZone,
 } from "aws-cdk-lib/aws-route53";
 import type { Construct } from "constructs";
@@ -28,6 +29,12 @@ export class DnsStack extends Stack {
         zoneName: props.stage.subdomain + "." + props.domain.name,
       });
       this.zone = childZone;
+
+      new NsRecord(this, "ChildNsRecord", {
+        zone: parentZone,
+        recordName: props.stage.subdomain + "." + props.domain.name,
+        values: childZone.hostedZoneNameServers!,
+      });
     } else {
       this.zone = parentZone;
     }
