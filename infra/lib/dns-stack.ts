@@ -1,5 +1,10 @@
 import { Stack, type StackProps } from "aws-cdk-lib";
 import {
+  Certificate,
+  CertificateValidation,
+  type ICertificate,
+} from "aws-cdk-lib/aws-certificatemanager";
+import {
   HostedZone,
   type IHostedZone,
   NsRecord,
@@ -15,6 +20,7 @@ export type DnsStackProps = StackProps & {
 
 export class DnsStack extends Stack {
   readonly zone: IHostedZone;
+  readonly certificate: ICertificate;
 
   constructor(scope: Construct, id: string, props: DnsStackProps) {
     super(scope, id, props);
@@ -38,5 +44,10 @@ export class DnsStack extends Stack {
     } else {
       this.zone = parentZone;
     }
+
+    this.certificate = new Certificate(this, "Certificate", {
+      domainName: this.zone.zoneName,
+      validation: CertificateValidation.fromDns(this.zone),
+    });
   }
 }
