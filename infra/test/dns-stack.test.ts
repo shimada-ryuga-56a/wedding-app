@@ -1,5 +1,5 @@
 import { App } from "aws-cdk-lib";
-import { Template } from "aws-cdk-lib/assertions";
+import { Match, Template } from "aws-cdk-lib/assertions";
 import { describe, it } from "vitest";
 import type { DomainConfig, StageConfig } from "../lib/config";
 import { DnsStack } from "../lib/dns-stack";
@@ -39,6 +39,24 @@ describe("Dev の DnsStack", () => {
       ResourceRecords: devZoneNameServers,
     });
   });
+
+  it("dev.example.com だけの証明書を、dev のゾーンで検証する（U-06）", () => {
+    const [devZoneLogicalId] = Object.keys(
+      template.findResources("AWS::Route53::HostedZone"),
+    );
+
+    template.resourceCountIs("AWS::CertificateManager::Certificate", 1);
+    template.hasResourceProperties("AWS::CertificateManager::Certificate", {
+      DomainName: "dev.example.com",
+      SubjectAlternativeNames: Match.absent(),
+      DomainValidationOptions: [
+        {
+          DomainName: "dev.example.com",
+          HostedZoneId: { Ref: devZoneLogicalId },
+        },
+      ],
+    });
+  });
 });
 
 describe("Prod の DnsStack", () => {
@@ -54,5 +72,19 @@ describe("Prod の DnsStack", () => {
       { Type: "NS" },
       0,
     );
+  });
+
+  it("example.com だけの証明書を、親ゾーンで検証する（U-07）", () => {
+    template.resourceCountIs("AWS::CertificateManager::Certificate", 1);
+    template.hasResourceProperties("AWS::CertificateManager::Certificate", {
+      DomainName: "example.com",
+      SubjectAlternativeNames: Match.absent(),
+      DomainValidationOptions: [
+        {
+          DomainName: "example.com",
+          HostedZoneId: domain.hostedZoneId,
+        },
+      ],
+    });
   });
 });
