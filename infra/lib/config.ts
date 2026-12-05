@@ -5,10 +5,9 @@ export type DomainConfig = {
 
 export type StageConfig = { subdomain: string | undefined };
 
-// 仮の値。ドメインを買ったら本物に差し替える
 export const domain: DomainConfig = {
-  name: "example.com",
-  hostedZoneId: "Z0000000000000000000",
+  name: "rf-bayside-wedding.com",
+  hostedZoneId: "Z0689022KC3JKZM2C7F8",
 };
 
 export const stages = {
