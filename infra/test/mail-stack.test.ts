@@ -1,0 +1,52 @@
+import { Template } from "aws-cdk-lib/assertions";
+import { describe, it } from "vitest";
+import type { DomainConfig, StageConfig } from "../lib/config";
+import { DnsStack } from "../lib/dns-stack";
+import { MailStack } from "../lib/mail-stack";
+import { WeddingStage } from "../lib/wedding-stage";
+import { testApp } from "./test-app";
+
+const domain: DomainConfig = {
+  name: "example.com",
+  hostedZoneId: "ZTESTPARENTZONE",
+};
+
+function synthMail(
+  id: string,
+  stage: StageConfig,
+): { template: Template; zoneId: unknown } {
+  const weddingStage = new WeddingStage(testApp(), id, { domain, stage });
+  const [dns] = weddingStage.node.children.filter(
+    (child): child is DnsStack => child instanceof DnsStack,
+  );
+  const [mail] = weddingStage.node.children.filter(
+    (child): child is MailStack => child instanceof MailStack,
+  );
+
+  const template = Template.fromStack(mail);
+  // DnsStack が選んだゾーンの ID を、MailStack のテンプレートでの書き方で受け取る
+  const zoneId = mail.resolve(dns.zone.hostedZoneId);
+  return { template, zoneId };
+}
+
+describe.each([
+  { id: "Dev", stage: { subdomain: "dev" }, zoneName: "dev.example.com" },
+  { id: "Prod", stage: { subdomain: undefined }, zoneName: "example.com" },
+])("$id の MailStack", ({ id, stage, zoneName }) => {
+  const { template, zoneId } = synthMail(id, stage);
+
+  it(`SES の ID を ${zoneName} で1つだけ作る`, () => {
+    template.resourceCountIs("AWS::SES::EmailIdentity", 1);
+    template.hasResourceProperties("AWS::SES::EmailIdentity", {
+      EmailIdentity: zoneName,
+    });
+  });
+
+  it("DKIM の CNAME を3つ、DnsStack が選んだゾーンに置く", () => {
+    template.resourcePropertiesCountIs(
+      "AWS::Route53::RecordSet",
+      { Type: "CNAME", HostedZoneId: zoneId },
+      3,
+    );
+  });
+});
