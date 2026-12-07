@@ -1,8 +1,8 @@
-import { App } from "aws-cdk-lib";
 import { Match, Template } from "aws-cdk-lib/assertions";
 import { describe, it } from "vitest";
 import type { DomainConfig, StageConfig } from "../lib/config";
 import { DnsStack } from "../lib/dns-stack";
+import { testApp } from "./test-app";
 
 const domain: DomainConfig = {
   name: "example.com",
@@ -10,7 +10,7 @@ const domain: DomainConfig = {
 };
 
 function templateOf(stage: StageConfig): Template {
-  const stack = new DnsStack(new App(), "Dns", { domain, stage });
+  const stack = new DnsStack(testApp(), "Dns", { domain, stage });
   return Template.fromStack(stack);
 }
 

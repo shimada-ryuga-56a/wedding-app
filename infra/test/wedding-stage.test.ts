@@ -1,9 +1,9 @@
-import { App } from "aws-cdk-lib";
 import { describe, expect, it } from "vitest";
 import type { DomainConfig, StageConfig } from "../lib/config";
 import { DnsStack } from "../lib/dns-stack";
 import { MailStack } from "../lib/mail-stack";
 import { WeddingStage } from "../lib/wedding-stage";
+import { testApp } from "./test-app";
 
 const domain: DomainConfig = {
   name: "example.com",
@@ -11,7 +11,7 @@ const domain: DomainConfig = {
 };
 
 function buildStage(id: string, stage: StageConfig): WeddingStage {
-  return new WeddingStage(new App(), id, { domain, stage });
+  return new WeddingStage(testApp(), id, { domain, stage });
 }
 
 function dnsStacksOf(stage: WeddingStage): DnsStack[] {
