@@ -30,7 +30,7 @@ describe.each([
   { id: "Dev", stage: { subdomain: "dev" } },
   { id: "Prod", stage: { subdomain: undefined } },
 ])("$id の Stage", ({ id, stage }) => {
-  it("DnsStack を us-east-1 に1つだけ持つ（U-01）", () => {
+  it("DnsStack を us-east-1 に1つだけ持つ", () => {
     const stacks = dnsStacksOf(buildStage(id, stage));
 
     expect(stacks).toHaveLength(1);

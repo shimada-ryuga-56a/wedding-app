@@ -17,14 +17,14 @@ function templateOf(stage: StageConfig): Template {
 describe("Dev の DnsStack", () => {
   const template = templateOf({ subdomain: "dev" });
 
-  it("dev.example.com のホストゾーンを1つだけ作る（U-02）", () => {
+  it("dev.example.com のホストゾーンを1つだけ作る", () => {
     template.resourceCountIs("AWS::Route53::HostedZone", 1);
     template.hasResourceProperties("AWS::Route53::HostedZone", {
       Name: "dev.example.com.",
     });
   });
 
-  it("親ゾーンに NS レコードを置き、dev のゾーンに委任する（U-04）", () => {
+  it("親ゾーンに NS レコードを置き、dev のゾーンに委任する", () => {
     const [devZoneLogicalId] = Object.keys(
       template.findResources("AWS::Route53::HostedZone"),
     );
@@ -40,7 +40,7 @@ describe("Dev の DnsStack", () => {
     });
   });
 
-  it("dev.example.com だけの証明書を、dev のゾーンで検証する（U-06）", () => {
+  it("dev.example.com だけの証明書を、dev のゾーンで検証する", () => {
     const [devZoneLogicalId] = Object.keys(
       template.findResources("AWS::Route53::HostedZone"),
     );
@@ -62,11 +62,11 @@ describe("Dev の DnsStack", () => {
 describe("Prod の DnsStack", () => {
   const template = templateOf({ subdomain: undefined });
 
-  it("ホストゾーンを作らない（U-03）", () => {
+  it("ホストゾーンを作らない", () => {
     template.resourceCountIs("AWS::Route53::HostedZone", 0);
   });
 
-  it("NS レコードを作らない（U-05）", () => {
+  it("NS レコードを作らない", () => {
     template.resourcePropertiesCountIs(
       "AWS::Route53::RecordSet",
       { Type: "NS" },
@@ -74,7 +74,7 @@ describe("Prod の DnsStack", () => {
     );
   });
 
-  it("example.com だけの証明書を、親ゾーンで検証する（U-07）", () => {
+  it("example.com だけの証明書を、親ゾーンで検証する", () => {
     template.resourceCountIs("AWS::CertificateManager::Certificate", 1);
     template.hasResourceProperties("AWS::CertificateManager::Certificate", {
       DomainName: "example.com",
