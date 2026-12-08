@@ -1,5 +1,5 @@
 import { Template } from "aws-cdk-lib/assertions";
-import { describe, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { DomainConfig, StageConfig } from "../lib/config";
 import { DnsStack } from "../lib/dns-stack";
 import { MailStack } from "../lib/mail-stack";
@@ -75,5 +75,25 @@ describe.each([
       ResourceRecords: ['"v=spf1 include:amazonses.com ~all"'],
       HostedZoneId: zoneId,
     });
+  });
+
+  it(`_dmarc.${zoneName} に p=none の DMARC を置く`, () => {
+    template.hasResourceProperties("AWS::Route53::RecordSet", {
+      Type: "TXT",
+      Name: `_dmarc.${zoneName}.`,
+      ResourceRecords: ['"v=DMARC1; p=none"'],
+      HostedZoneId: zoneId,
+    });
+  });
+
+  it("DMARC にレポートの送り先（rua=）を書かない", () => {
+    const dmarc = Object.values(
+      template.findResources("AWS::Route53::RecordSet", {
+        Properties: { Type: "TXT", Name: `_dmarc.${zoneName}.` },
+      }),
+    );
+
+    expect(dmarc).toHaveLength(1);
+    expect(dmarc[0].Properties.ResourceRecords[0]).not.toContain("rua=");
   });
 });
