@@ -49,4 +49,31 @@ describe.each([
       3,
     );
   });
+
+  it(`MAIL FROM ドメインを bounce.${zoneName} にし、MX が確かめられないときは戻して送る`, () => {
+    template.hasResourceProperties("AWS::SES::EmailIdentity", {
+      MailFromAttributes: {
+        MailFromDomain: `bounce.${zoneName}`,
+        BehaviorOnMxFailure: "USE_DEFAULT_VALUE",
+      },
+    });
+  });
+
+  it(`bounce.${zoneName} の MX で、バウンスを東京の SES に届ける`, () => {
+    template.hasResourceProperties("AWS::Route53::RecordSet", {
+      Type: "MX",
+      Name: `bounce.${zoneName}.`,
+      ResourceRecords: ["10 feedback-smtp.ap-northeast-1.amazonses.com"],
+      HostedZoneId: zoneId,
+    });
+  });
+
+  it(`bounce.${zoneName} に SPF の TXT を置く`, () => {
+    template.hasResourceProperties("AWS::Route53::RecordSet", {
+      Type: "TXT",
+      Name: `bounce.${zoneName}.`,
+      ResourceRecords: ['"v=spf1 include:amazonses.com ~all"'],
+      HostedZoneId: zoneId,
+    });
+  });
 });
